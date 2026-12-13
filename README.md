@@ -1,3 +1,3 @@
-# ajay.agent
-Put index.html and ajay.jpg in the root of a repo named ajaykrishnad.github.io, then Settings > Pages > Deploy from branch (main, root).
-Preview locally: open index.html in a browser
+# ajay.agent: seen by the machine
+Upload every file to the top level of ajaykrishnad.github.io (no folders).
+Camera demos use MediaPipe Pose from jsDelivr and run entirely in the browser.

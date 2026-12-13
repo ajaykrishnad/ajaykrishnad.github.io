@@ -1,172 +1,67 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ajay Krishna | AI agents and computer vision</title>
-<meta name="description" content="Ajay Krishna D builds LLM agents, real-time computer vision and robot control. Chennai, India.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ajay Krishna | Seen by the machine</title>
+<meta name="description" content="Ajay Krishna D builds AI that sees and acts: LLM agents, real-time computer vision and robot control. Chennai, India.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#0c0e12;--card:#14171e;--ink:#eceff4;--mute:#929aaa;--line:#272c37;--hi:#c6ff4a;--red:#ff5d6c}
-*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Space Grotesk",system-ui,sans-serif;padding-bottom:210px}
-a{color:inherit}.mono,.tag,#log,.box span,.chips,button,input{font-family:"JetBrains Mono",monospace}
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
-header.top{display:flex;justify-content:space-between;align-items:center;padding:16px 0;gap:12px}
-button{cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 13px;font-size:13px}
-button:hover,button:focus-visible{border-color:var(--hi)}
-.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:20px 0 60px}
-h1{font-size:clamp(46px,8vw,90px);line-height:.95;margin:0 0 18px;letter-spacing:-.03em}
-h2{font-size:clamp(30px,4vw,44px);margin:0 0 8px;line-height:1.1}h3{margin:0}
-.scan{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
-.scan img{display:block;width:100%;height:auto}
-.box{position:absolute;border:2px solid var(--hi);opacity:0;transform:scale(1.08);transition:.45s}
-.box.on{opacity:1;transform:none}.box span{position:absolute;left:-2px;top:-2px;background:var(--hi);color:#0c0e12;font-size:11px;padding:1px 6px;white-space:nowrap}
-.beam{position:absolute;left:0;right:0;height:3px;background:var(--hi);box-shadow:0 0 24px 6px #c6ff4a88;animation:beam 1.8s ease-in-out forwards}
-@keyframes beam{from{top:0}95%{opacity:1}to{top:100%;opacity:0}}
-section.p{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:26px;margin:0 0 26px;position:relative;scroll-margin-top:20px}
-section.p.found{animation:found 1.8s}@keyframes found{0%,70%{border-color:var(--hi);box-shadow:0 0 0 3px #c6ff4a55}}
-.tag{font-size:12px;color:var(--hi)}.two{display:grid;grid-template-columns:1.1fr .9fr;gap:28px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.chips i{font-style:normal;font-size:12px;border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--mute)}
-.demo{border:1px dashed var(--line);border-radius:12px;padding:14px;align-self:start}
-.demo small{color:var(--mute);display:block;margin-bottom:8px}
-input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:10px;font-size:13px}
-.out{font:13px/1.6 "JetBrains Mono",monospace;margin-top:10px;word-break:break-word}.out b{background:var(--hi);color:#0c0e12;font-weight:600}
-svg{width:100%;height:auto;display:block;touch-action:none}
-#dock{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(720px,calc(100% - 20px));background:#11141af2;border:1px solid var(--line);border-radius:14px;padding:10px;z-index:9}
-#log{font-size:12px;color:var(--mute);max-height:58px;overflow:auto;margin-bottom:8px}#log b{color:var(--hi);font-weight:600}
-#asks{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px}#asks button{white-space:nowrap;flex:none;padding:6px 10px}
-#cmd{display:flex;gap:6px}
-#plain{display:none;max-width:760px;margin:0 auto;padding:24px 20px;background:#fff;color:#111}
-body.facts{background:#fff;padding:0}body.facts #site,body.facts #dock{display:none}body.facts #plain{display:block}
-#plain h2{font-size:20px;border-bottom:1px solid #ccc;margin-top:26px}#plain button{background:#111;color:#fff}#plain .two{display:block}#plain h1{font-size:36px;margin:18px 0 6px}
-@media(max-width:760px){.hero,.two{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="site" class="wrap">
-<header class="top"><b class="mono">ajay.agent</b><button data-facts>Just the facts</button></header>
-<main>
-<div class="hero" id="home">
- <div>
-  <p class="tag">Robotics &amp; Automation student · Chennai</p>
-  <h1>Ajay<br>Krishna</h1>
-  <p>I build AI that <b>sees</b> and <b>acts</b>: LLM agents, real-time computer vision and privacy-preserving on-device ML. Looking for an AI/ML Engineer internship.</p>
-  <p style="color:var(--mute)">The agent below works for me. Ask it something. It is very biased.</p>
- </div>
- <div class="scan">
-  <img src="ajay.jpg" width="900" height="1065" alt="Ajay Krishna in a red blazer beside a bookshelf">
-  <div class="beam"></div>
-  <div class="box" style="left:34%;top:13%;width:49%;height:50%"><span>Ajay Krishna 0.99</span></div>
-  <div class="box" style="left:8%;top:62%;width:91%;height:37%"><span>blazer: interview_ready</span></div>
-  <div class="box" style="left:1%;top:24%;width:32%;height:28%"><span>books: many</span></div>
- </div>
+<div id="app">
+  <canvas id="view" aria-hidden="true"></canvas>
+  <header>
+    <b>ajay<i>.agent</i></b>
+    <span id="rec"><em></em><span id="status">watching nothing yet</span></span>
+    <button id="camBtn" type="button">Camera: off</button>
+    <button type="button" data-facts>Just the facts</button>
+  </header>
+  <main id="panel" aria-live="polite"></main>
+  <div id="stage"></div>
+  <figure id="pip" hidden><canvas id="pipc" width="320" height="240"></canvas><figcaption>visitor: probably a recruiter</figcaption></figure>
+  <footer>
+    <div id="log" aria-live="polite"></div>
+    <nav id="rail" aria-label="Scenes"></nav>
+    <form id="cmd"><span>&gt;</span><input id="q" autocomplete="off" aria-label="Ask the agent" placeholder="ask: what has he built with vision?"><button>Run</button></form>
+  </footer>
+  <div id="cursor" aria-hidden="true"><svg width="22" height="26" viewBox="0 0 18 22"><path d="M1 1l15 9.5-6.6 1.4L13 20l-3 1.4-3.6-8.1L1 18z"/></svg><span>agent</span></div>
+  <div id="boot" role="dialog" aria-modal="true" aria-label="Start">
+    <p class="k">vision system ready</p>
+    <h1>Before you look at me,<br>can I look at you?</h1>
+    <p>Turn on your camera and this portfolio reacts to your body: move a robot arm, puppet a stickman, play with your head. Video is processed inside this tab and never uploaded.</p>
+    <div><button type="button" id="yes">Let it see me</button><button type="button" id="no">Stay anonymous</button></div>
+  </div>
 </div>
 
-<section class="p" id="stelee"><p class="tag">detected: privacy_agent · co-built · open source</p>
-<div class="two"><div><h2>Stelee</h2>
-<p>A Chrome extension that lets local or cloud LLMs operate the browser, across 6 providers, using native tool calling with a JSON fallback.</p>
-<ul><li>Reads pages from the DevTools Protocol DOM snapshot and accessibility tree, including iframes and shadow DOM.</li><li>Masks 11 categories of sensitive data on-device before any prompt is sent; blurs faces and blacks out text in screenshots.</li><li>4 safety controls, plus unit and end-to-end smoke tests.</li></ul>
-<div class="chips"><i>JavaScript</i><i>Chrome Extension</i><i>ONNX</i><i>Tesseract</i><i>Apache 2.0</i></div>
-<p><a href="https://github.com/Alta-04/Stelee">View code →</a></p></div>
-<div class="demo"><small>Simplified demo of masking. Use fake data.</small><input id="secret" aria-label="Text to mask" value="Mail me at test@example.com, card 4111 1111 1111 1111"><small style="margin-top:10px">What the model would see:</small><div class="out" id="masked"></div></div></div></section>
-
-<section class="p" id="robot"><p class="tag">detected: llm_to_robot</p>
-<div class="two"><div><h2>LLM-powered robot control</h2>
-<p>A Python bridge that turns natural-language prompts into ABB robot commands through Robot Web Services, simulated and executed in RobotStudio.</p>
-<div class="chips"><i>Python</i><i>LLM</i><i>ABB RWS</i><i>RobotStudio</i></div></div>
-<div class="demo"><small>Scripted toy arm. Try: left, right, up, down, grab</small>
-<svg viewBox="0 0 300 200" aria-label="Toy robot arm"><path d="M20 185H280" stroke="#272c37" stroke-width="3"/><g stroke="#eceff4" stroke-width="10" stroke-linecap="round" fill="none"><path id="arm"/></g><circle id="grip" r="9" fill="#c6ff4a"/><rect id="crate" x="218" y="163" width="22" height="22" fill="#ff5d6c"/></svg>
-<form id="rf"><input id="rc" aria-label="Robot command" placeholder="grab"></form><div class="out" id="rapid">ready</div></div></div></section>
-
-<section class="p" id="ghost"><p class="tag">detected: avatar_overlay</p>
-<div class="two"><div><h2>GhostCam</h2>
-<p>A macOS app that drives a live stickman overlay from webcam face and pose tracking, with 38 expression and action animations, processed fully on-device for OBS streaming.</p>
-<div class="chips"><i>Python</i><i>MediaPipe</i><i>OpenCV</i><i>PySide6</i></div></div>
-<div class="demo"><small>Move your pointer or finger here. No camera used.</small>
-<svg id="stick" viewBox="0 0 300 220" aria-label="Stickman that follows the pointer"><g stroke="#c6ff4a" stroke-width="5" fill="none" stroke-linecap="round"><circle id="hd" cx="150" cy="55" r="22"/><path d="M150 77V140L125 200M150 140L175 200"/><path id="arms" d="M105 130L150 95L195 130"/></g></svg></div></div></section>
-
-<section class="p" id="ukiyo"><p class="tag">detected: gesture_controller · co-developed</p>
-<div class="two"><div><h2>UKiyo</h2>
-<p>A full-body motion and gesture game controller from a webcam feed, demonstrated in 3 integrations: Minecraft, a Pygame runner and a Godot game.</p>
-<div class="chips"><i>Python</i><i>MediaPipe</i><i>OpenCV</i></div></div>
-<div class="demo"><small>Pick a gesture to see the idea</small><button data-g="W key: walk">Walk</button> <button data-g="Space: jump">Jump</button> <button data-g="Shift: crouch">Crouch</button><div class="out" id="gest">waiting for movement… (illustrative mapping)</div></div></div></section>
-
-<section class="p" id="exp"><p class="tag">detected: experience</p><h2>Where I've worked</h2>
-<h3>Research Intern, ABB Centre of Excellence</h3><p class="tag">Easwari Engineering College · May – Sep 2026</p>
-<ul><li>Built real-time hand-gesture control of an ABB IRB 120 in RobotStudio: OpenCV and cvzone tracking, streamed over a custom TCP socket server to RAPID.</li><li>Fixed socket-handling and VM networking issues to get live, low-latency response.</li><li>Evaluated integration methods and reported on automation efficiency.</li></ul>
-<h3>Technical Support Consultant, Rosh AI</h3><p class="tag">2026</p><p>Set up and calibrated an ABB GoFa cobot on site over 5 days for an AI-driven inspection application.</p>
-<h3>Off the keyboard</h3><p>Competed nationally in the SAE ADDC drone competition with a custom heavy-lift UAV (2025–2026). As Joint Secretary of the Drone Club, ran a workshop and live demos for 50+ first-years.</p></section>
-
-<section class="p" id="skills"><p class="tag">detected: skills</p><h2>Toolkit</h2><div id="sk"></div></section>
-
-<section class="p" id="contact"><p class="tag">next_action: hire</p><h2>Let's build something that works.</h2>
-<p><a href="mailto:ajay.krishna.dev@outlook.com">ajay.krishna.dev@outlook.com</a><br><a href="https://github.com/ajaykrishnad">github.com/ajaykrishnad</a><br><a href="https://linkedin.com/in/ajaykrishna06">linkedin.com/in/ajaykrishna06</a></p></section>
-</main>
-<p class="mono" style="color:var(--mute);font-size:12px">The agent here is scripted: no model or API is called. Detection boxes are hand-placed.</p>
-</div>
-
-<div id="dock"><div id="log" aria-live="polite"><b>agent:</b> scanning… subject looks employable.</div>
-<div id="asks"><button>Best project?</button><button>Can he work with robots?</button><button>Experience</button><button>Skills</button><button>Any weaknesses?</button><button>Hire him</button></div>
-<form id="cmd"><input id="q" aria-label="Ask the agent" placeholder="ask about Ajay…"><button>Run</button></form></div>
-
-<article id="plain"></article>
-
-<script>
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-$$('.box').forEach((b,i)=>setTimeout(()=>b.classList.add('on'),700+i*450));
-
-const SK=[['Languages','Python, JavaScript, Java, Dart, SQL (SQLite)'],['AI / ML','LLM agents, prompt engineering, tool calling, structured outputs, OpenCV, MediaPipe, cvzone, pose and hand tracking, on-device inference, ONNX Runtime, Tesseract OCR, Ollama, LM Studio, OpenAI, Anthropic and Gemini APIs'],['Software','Git, REST APIs, TCP sockets, Chrome DevTools Protocol, Chrome extensions, NumPy, PySide6, Flutter, Node.js testing'],['Robotics','ABB RobotStudio, RAPID, Robot Web Services, ROS (basics)'],['Spoken','English (fluent), Tamil (native), Hindi (basic)']];
-$('#sk').innerHTML=SK.map(([a,b])=>`<p><b>${a}</b><br><span style="color:var(--mute)">${b}</span></p>`).join('');
-
-/* agent */
-const R=[[/weak/i,null,'searching for weaknesses… request timed out.'],[/robot|abb|rapid/i,'robot','yes. He has made robots listen to prompts and hand gestures.'],[/hire|contact|mail|reach/i,'contact','excellent decision. Opening contact.'],[/ghost|stick|avatar/i,'ghost','found the stickman.'],[/ukiyo|game|gesture/i,'ukiyo','found the webcam game controller.'],[/experience|intern|work/i,'exp','retrieving work history.'],[/skill|stack|python|tool/i,'skills','listing tools.'],[/drone|uav/i,'exp','drones too: national-level SAE ADDC.'],[/educat|cgpa|college|degree/i,null,'B.E. Robotics and Automation, Easwari Engineering College. CGPA 8.55 through sem 4, expected June 2028.'],[/best|stelee|project|privacy|agent/i,'stelee','Stelee: an AI browser agent that masks sensitive data before the model sees it.']];
-let run=0;
-async function ask(t){
- if(!t.trim())return;const me=++run,hit=R.find(r=>r[0].test(t))||[0,null,'that is outside my script. Try projects, robots, skills or experience, or email Ajay.'],log=$('#log');
- log.textContent='';
- const say=(k,v)=>{const d=document.createElement('div'),b=document.createElement('b');b.textContent=k+': ';d.append(b,v);log.append(d);log.scrollTop=1e6};
- const wait=()=>new Promise(r=>setTimeout(r,350));
- say('thought',`user asks "${t}"`);await wait();if(me!==run)return;
- if(hit[1]){say('tool',`scroll_to("#${hit[1]}")`);const el=$('#'+hit[1]);el.scrollIntoView();el.classList.remove('found');void el.offsetWidth;el.classList.add('found');await wait();if(me!==run)return}
- say('result',hit[2]);
-}
-$$('#asks button').forEach(b=>b.onclick=()=>ask(b.textContent));
-$('#cmd').onsubmit=e=>{e.preventDefault();ask($('#q').value);$('#q').value=''};
-
-/* masking demo */
-const mask=()=>{const o=$('#masked');o.textContent='';
- $('#secret').value.split(/([\w.+-]+@[\w-]+\.[\w.]+|(?:\d[ -]?){12,19})/).forEach((s,i)=>{const n=document.createElement(i%2?'b':'span');n.textContent=i%2?(s.includes('@')?'[EMAIL]':'[NUMBER]')+(/ $/.test(s)?' ':''):s;o.append(n)})};
-$('#secret').oninput=mask;mask();
-
-/* toy arm */
-let pos={x:150,y:90},tgt={...pos},held=false,raf=0;
-const draw=()=>{const bx=80,by=185,L=105,dx=pos.x-bx,dy=pos.y-by,d=Math.min(Math.hypot(dx,dy),2*L-1),a=Math.atan2(dy,dx)-Math.acos(d/(2*L)),ex=bx+L*Math.cos(a),ey=by+L*Math.sin(a);
- $('#arm').setAttribute('d',`M${bx} ${by}L${ex} ${ey}L${pos.x} ${pos.y}`);$('#grip').setAttribute('cx',pos.x);$('#grip').setAttribute('cy',pos.y);
- if(held){$('#crate').setAttribute('x',pos.x-11);$('#crate').setAttribute('y',pos.y+6)}};
-const move=()=>{pos.x+=(tgt.x-pos.x)*.15;pos.y+=(tgt.y-pos.y)*.15;draw();if(Math.hypot(tgt.x-pos.x,tgt.y-pos.y)>.5)raf=requestAnimationFrame(move)};
-$('#rf').onsubmit=e=>{e.preventDefault();const c=$('#rc').value.toLowerCase();$('#rc').value='';let m;
- if(/grab|pick/.test(c)){if(!held){tgt={x:+$('#crate').getAttribute('x')+11,y:+$('#crate').getAttribute('y')-6};setTimeout(()=>{held=true;tgt={x:tgt.x,y:100};cancelAnimationFrame(raf);move()},600)}m='MoveL → gripper close'}
- else if(/drop|release/.test(c)){if(held){held=false;$('#crate').setAttribute('y',163)}m='gripper open'}
- else{const d={left:[-30,0],right:[30,0],up:[0,-30],down:[0,30]},k=Object.keys(d).find(k=>c.includes(k));if(!k){$('#rapid').textContent='unknown command (try: left, up, grab, drop)';return}
-  tgt={x:Math.max(40,Math.min(250,tgt.x+d[k][0])),y:Math.max(50,Math.min(170,tgt.y+d[k][1]))};m='MoveL offset '+k}
- $('#rapid').textContent=m;cancelAnimationFrame(raf);move()};
-draw();
-
-/* stickman + gestures */
-$('#stick').onpointermove=e=>{const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*300,y=(e.clientY-r.top)/r.height*220;
- $('#arms').setAttribute('d',`M${Math.min(x,130)} ${y}L150 95L${Math.max(x,170)} ${y}`);$('#hd').setAttribute('cx',150+(x-150)*.12)};
-$$('[data-g]').forEach(b=>b.onclick=()=>$('#gest').textContent='gesture → '+b.dataset.g);
-
-/* recruiter view: built from the page itself so content stays in one place */
-const plain=$('#plain');
-function facts(on){
- if(on){plain.innerHTML='<button data-back>← Back</button> <button onclick="print()">Print</button><h1>Ajay Krishna D</h1><p>AI/ML Engineer Intern candidate · Chennai<br>B.E. Robotics and Automation, Easwari Engineering College, CGPA 8.55 (through sem 4), expected June 2028</p>';
-  ['contact','stelee','robot','ghost','ukiyo','exp','skills'].forEach(id=>{const c=$('#'+id).cloneNode(true);c.querySelectorAll('.demo,.tag:first-child').forEach(n=>n.remove());c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));c.querySelectorAll('[style]').forEach(n=>n.removeAttribute('style'));c.querySelectorAll('.chips i').forEach(n=>n.after(' '));plain.append(...c.children)});
-  plain.insertAdjacentHTML('beforeend','<h2>Certifications</h2><p>Java Programming (Crio), Python Basics (Cisco Networking Academy), PCB Design</p>');
-  plain.querySelector('[data-back]').onclick=()=>facts(false)}
- document.body.classList.toggle('facts',on);scrollTo(0,0)}
-$('[data-facts]').onclick=()=>facts(true);
-</script>
+<article id="facts">
+  <button type="button" data-back>← Back</button> <button type="button" onclick="print()">Print</button>
+  <h1>Ajay Krishna D</h1>
+  <p>AI/ML Engineer Intern candidate · Chennai, India<br><a href="mailto:ajay.krishna.dev@outlook.com">ajay.krishna.dev@outlook.com</a> · <a href="https://github.com/ajaykrishnad">github.com/ajaykrishnad</a> · <a href="https://linkedin.com/in/ajaykrishna06">linkedin.com/in/ajaykrishna06</a></p>
+  <p>Robotics and Automation Engineering student building applied AI systems: LLM agents, real-time computer vision and privacy-preserving on-device machine learning.</p>
+  <h2>Projects</h2>
+  <h3>Stelee: privacy-first AI browser agent (co-built, open source, Apache 2.0)</h3>
+  <ul><li>Chrome extension that lets local or cloud LLMs across 6 providers operate the browser using native tool calling with a JSON-mode fallback.</li><li>Page understanding from the DevTools Protocol DOM snapshot and accessibility tree, covering iframes and shadow DOM.</li><li>Masks 11 categories of sensitive data on-device before any prompt is sent; ONNX face blurring and Tesseract OCR text blackout for screenshots.</li><li>4 safety controls and automated unit and end-to-end smoke tests. <a href="https://github.com/Alta-04/Stelee">Code</a></li></ul>
+  <h3>LLM-powered industrial robot control</h3>
+  <ul><li>Python bridge turning natural-language prompts into ABB robot commands through Robot Web Services, simulated and executed in RobotStudio.</li></ul>
+  <h3>GhostCam: real-time avatar overlay</h3>
+  <ul><li>macOS app driving a stickman overlay from webcam face and pose tracking, 38 expression and action animations, fully on-device for OBS streaming.</li></ul>
+  <h3>UKiyo: webcam gesture controller (co-developed)</h3>
+  <ul><li>Full-body motion and gesture game controller, demonstrated with Minecraft, a Pygame runner and a Godot game.</li></ul>
+  <h2>Experience</h2>
+  <h3>Research Intern, ABB Centre of Excellence, Easwari Engineering College (May – Sep 2026)</h3>
+  <ul><li>Real-time hand-gesture control of an ABB IRB 120 in RobotStudio: OpenCV and cvzone tracking streamed over a custom TCP socket server to RAPID.</li><li>Resolved socket-handling and VM network-passthrough issues for live, low-latency response.</li><li>Evaluated robotic integration methods and documented findings.</li></ul>
+  <h3>Technical Support Consultant, Rosh AI (2026)</h3>
+  <ul><li>Set up, configured and calibrated an ABB GoFa cobot on site over 5 days for an AI-driven inspection application.</li></ul>
+  <h2>Skills</h2>
+  <p><b>Languages:</b> Python, JavaScript, Java, Dart, SQL (SQLite)<br><b>AI / ML:</b> LLMs, LLM agents, prompt engineering, tool calling, structured JSON outputs, OpenCV, MediaPipe, cvzone, pose and hand tracking, on-device inference, ONNX Runtime, Tesseract OCR, Ollama, LM Studio, OpenAI, Anthropic and Gemini APIs<br><b>Tools:</b> Git, GitHub, REST APIs, TCP sockets, Chrome DevTools Protocol, Chrome Extensions, NumPy, PySide6, Flutter, automated testing (Node.js)<br><b>Robotics:</b> ABB RobotStudio, RAPID, Robot Web Services, ROS (basics)<br><b>Spoken:</b> English (fluent), Tamil (native), Hindi (basic)</p>
+  <h2>Education and achievements</h2>
+  <p>B.E. Robotics and Automation (Honors in Applied Robotics), Easwari Engineering College. CGPA 8.55 through 4th semester, expected June 2028.</p>
+  <ul><li>Competed at national level in the SAE ADDC drone competition with a custom heavy-lift UAV (2025–2026).</li><li>Joint Secretary, Drone Club: ran a workshop and live demos for 50+ first-year students.</li><li>Certifications: Java Programming (Crio), Python Basics (Cisco Networking Academy), PCB Design.</li></ul>
+</article>
+<noscript><style>#app{display:none}#facts{display:block}</style></noscript>
+<script src="face.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
