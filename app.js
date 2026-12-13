@@ -1,6 +1,6 @@
 'use strict';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const HI = '#c6ff4a', INK = '#eef1f6', BLZ = '#ff4d6d', DIM = '#262b36';
+const HI = '#0b0b0b', INK = '#0b0b0b', BLZ = '#6a6a68', DIM = '#d9d9d4', MUTE = '#6a6a68', LINE2 = '#b8b8b2', PAPER = '#fbfbfa';
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const view = $('#view'), g = view.getContext('2d'), panel = $('#panel'), stage = $('#stage'), cursor = $('#cursor');
 let W = 0, H = 0, box = { x: 0, y: 0, w: 1, h: 1 };          // box = the area the visuals live in
@@ -21,14 +21,15 @@ function size() {
 /* ---------- drawing helpers ---------- */
 function line(a, b, c = INK, w = 2) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
 function dot(p, r, c) { g.fillStyle = c; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fill(); }
-function text(s, x, y, c = INK, sz = 12, align = 'left') { g.font = `600 ${sz}px "JetBrains Mono", monospace`; g.fillStyle = c; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); }
+function text(s, x, y, c = INK, sz = 12, align = 'left', halo) { g.font = `600 ${sz}px "JetBrains Mono", monospace`; g.fillStyle = c; g.textAlign = align; g.textBaseline = 'middle'; if (halo) { g.lineJoin = 'round'; g.lineWidth = 3.5; g.strokeStyle = halo; g.strokeText(s, x, y); } g.fillText(s, x, y); }
 function tag(label, x, y, w, h, c = HI) {
+  g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 4; g.strokeRect(x, y, w, h);
   g.strokeStyle = c; g.lineWidth = 1.5; g.strokeRect(x, y, w, h);
   g.font = '600 11px "JetBrains Mono", monospace'; const tw = g.measureText(label).width + 10;
-  g.fillStyle = c; g.fillRect(x, y, tw, 17); text(label, x + 5, y + 9, '#000', 11);
+  g.fillStyle = c; g.fillRect(x, y, tw, 17); text(label, x + 5, y + 9, PAPER, 11);
 }
 function grid() {
-  g.strokeStyle = '#11141a'; g.lineWidth = 1; g.beginPath();
+  g.strokeStyle = '#efefea'; g.lineWidth = 1; g.beginPath();
   for (let x = box.x % 44; x < W; x += 44) { g.moveTo(x, 0); g.lineTo(x, H); }
   for (let y = 0; y < H; y += 44) { g.moveTo(0, y); g.lineTo(W, y); }
   g.stroke();
@@ -52,12 +53,12 @@ cut.onload = () => {
       const gx = L[p - w + 1] + 2 * L[p + 1] + L[p + w + 1] - L[p - w - 1] - 2 * L[p - 1] - L[p + w - 1];
       const gy = L[p + w - 1] + 2 * L[p + w] + L[p + w + 1] - L[p - w - 1] - 2 * L[p - w] - L[p - w + 1];
       const m = Math.min(255, Math.hypot(gx, gy) * 1.1), inside = d[p * 4 + 3] > 120;
-      out.data.set([198 * m / 255 + (inside ? 10 : 0), 255 * m / 255 + (inside ? 18 : 0), 74 * m / 255 + (inside ? 8 : 0), inside || m > 60 ? 255 : 0], p * 4);
+      const v = 250 - m * 239 / 255; out.data.set([v, v, v, inside || m > 60 ? 255 : 0], p * 4);
     }
     x.putImageData(out, 0, 0);
   } catch (e) { /* opened from disk: pixels are not readable, keep the plain cut-out */ }
   machine = document.createElement('canvas'); machine.width = cut.width; machine.height = cut.height;
-  const m = machine.getContext('2d'); m.fillStyle = '#050705'; m.fillRect(0, 0, cut.width, cut.height); m.drawImage(c, 0, 0, cut.width, cut.height);
+  const m = machine.getContext('2d'); m.fillStyle = '#e6e6e1'; m.fillRect(0, 0, cut.width, cut.height); m.drawImage(c, 0, 0, cut.width, cut.height);
 };
 function portraitRect() {
   const r = (photo.width || 900) / (photo.height || 1065);
@@ -85,13 +86,13 @@ function drawMe() {
   const over = () => { if (machine) g.drawImage(machine, R.x, R.y, R.w, R.h); mesh(R, .75, 1); };
   if (k > 0) {
     g.save(); g.beginPath(); g.rect(R.x, R.y, R.w, R.h * k); g.clip(); over(); g.restore();
-    if (k < 1) line([R.x, R.y + R.h * k], [R.x + R.w, R.y + R.h * k], HI, 2);
+    if (k < 1) { line([R.x, R.y + R.h * k], [R.x + R.w, R.y + R.h * k], '#fff', 5); line([R.x, R.y + R.h * k], [R.x + R.w, R.y + R.h * k], HI, 2); }
   }
   const lensOn = ptr.in && k < 1 && ptr.x > R.x && ptr.x < R.x + R.w && ptr.y > R.y && ptr.y < R.y + R.h;
   if (lensOn) {
     const rad = Math.max(54, R.w * .17);
     g.save(); g.beginPath(); g.arc(ptr.x, ptr.y, rad, 0, 7); g.clip(); over(); g.restore();
-    g.strokeStyle = HI; g.lineWidth = 2; g.beginPath(); g.arc(ptr.x, ptr.y, rad, 0, 7); g.stroke();
+    g.strokeStyle = '#fff'; g.lineWidth = 5; g.beginPath(); g.arc(ptr.x, ptr.y, rad, 0, 7); g.stroke(); g.strokeStyle = HI; g.lineWidth = 2; g.beginPath(); g.arc(ptr.x, ptr.y, rad, 0, 7); g.stroke();
   }
   g.restore();
   const B = [['person: Ajay Krishna', .34, .13, .50, .50, `face mesh: ${window.FACE ? FACE.p.length : 468} landmarks`], ['blazer: interview_ready', .08, .63, .90, .36, 'mood: hire me'], ['books: not him', .01, .24, .31, .27, 'background, ignored']];
@@ -101,7 +102,7 @@ function drawMe() {
     const hov = ptr.in && ptr.x > r[0] && ptr.x < r[0] + r[2] && ptr.y > r[1] && ptr.y < r[1] + r[3];
     g.globalAlpha = hov ? 1 : .8; tag(hov ? more : lab, ...r, i === 1 ? BLZ : HI); g.globalAlpha = 1;
   });
-  if (box.w > 560) text('hover or drag across the photo', R.x + R.w / 2, R.y + R.h - 12, INK, 11, 'center');
+  if (box.w > 560) text('hover or drag across the photo', R.x + R.w / 2, R.y + R.h - 12, '#fff', 11, 'center', INK);
 }
 
 const status = s => { $('#status').textContent = s; };
@@ -109,7 +110,7 @@ const status = s => { $('#status').textContent = s; };
 /* ---------- robot ---------- */
 const bot = { x: .55, y: .4, tx: .55, ty: .4, held: -1, near: -1, since: 0, src: 'pointer', cmdUntil: 0, q: [] };
 let crates = [];
-const resetCrates = () => crates = [{ n: 'red', c: BLZ, x: .62 }, { n: 'green', c: HI, x: .76 }, { n: 'white', c: INK, x: .9 }];
+const resetCrates = () => crates = [{ n: 'black', c: INK, x: .62 }, { n: 'grey', c: '#9a9a95', x: .76 }, { n: 'white', c: '#fff', t: INK, x: .9 }];
 resetCrates();
 const floorY = () => box.y + box.h - 30;
 const reach = () => Math.min(box.w * .46, box.h * .62);
@@ -131,19 +132,19 @@ function drawRobot() {
   const [ex, ey] = toPx(bot.x, bot.y);
   const dd = clamp(Math.hypot(ex - bx, ey - by), 1, L * 1.999), a = Math.atan2(ey - by, ex - bx), off = Math.acos(dd / (2 * L));
   const side = ex >= bx ? -1 : 1, jx = bx + L * Math.cos(a + side * off), jy = by + L * Math.sin(a + side * off);
-  line([box.x, fy], [box.x + box.w, fy], '#3a4150', 2);
+  line([box.x, fy], [box.x + box.w, fy], LINE2, 2);
   g.save(); g.beginPath(); g.rect(box.x, box.y, box.w, box.h); g.clip(); g.setLineDash([4, 6]); g.strokeStyle = DIM; g.beginPath(); g.arc(bx, by, L * 1.98, Math.PI, 0); g.stroke(); g.restore();
   crates.forEach((c, i) => {
     if (i === bot.held) { c.x = (ex - box.x) / box.w; }
     const x = box.x + c.x * box.w, y = i === bot.held ? ey + 8 : fy - cs;
-    g.fillStyle = c.c; g.fillRect(x - cs / 2, y, cs, cs); tag(c.n, x - cs / 2 - 3, y - 3, cs + 6, cs + 6, c.c);
+    g.fillStyle = c.c; g.fillRect(x - cs / 2, y, cs, cs); tag(c.n, x - cs / 2 - 3, y - 3, cs + 6, cs + 6, c.t || c.c);
   });
-  g.fillStyle = '#3a4150'; g.fillRect(bx - 34, fy - 14, 68, 14);
+  g.fillStyle = INK; g.fillRect(bx - 34, fy - 14, 68, 14);
   line([bx, by], [jx, jy], INK, 16); line([jx, jy], [ex, ey], INK, 11);
-  dot([bx, by], 12, HI); dot([jx, jy], 10, HI); dot([ex, ey], 7, HI);
+  [[bx, by, 12], [jx, jy, 10], [ex, ey, 7]].forEach(([x, y, r]) => { dot([x, y], r, PAPER); g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); });
   line([ex - 9, ey + 2], [ex - 9, ey + 15], HI, 3); line([ex + 9, ey + 2], [ex + 9, ey + 15], HI, 3);
   text(`following: ${bot.q.length || t < bot.cmdUntil ? 'your command' : bot.src}`, box.x + 8, box.y + 12, HI, 11);
-  text(`target  x ${(bot.x * 1000 | 0)}  y ${((1 - bot.y) * 1000 | 0)}`, box.x + 8, box.y + 28, '#98a0af', 11);
+  text(`target  x ${(bot.x * 1000 | 0)}  y ${((1 - bot.y) * 1000 | 0)}`, box.x + 8, box.y + 28, MUTE, 11);
 }
 const grab = i => { if (i >= 0) { bot.held = i; say('tool', `gripper.close() · ${crates[i].n} crate`); } };
 const drop = () => { if (bot.held < 0) return; const c = crates[bot.held]; c.x = clamp(c.x, .04, .96); say('tool', `gripper.open() · ${c.n} crate placed`); bot.held = -1; };
@@ -153,7 +154,7 @@ function command(s) {
   const to = /left/.test(s) ? .1 : /right/.test(s) ? .9 : /middle|centre|center/.test(s) ? .5 : null;
   const go = (x, y) => [() => { bot.tx = x; bot.ty = y; }, .7];
   if (/reset/.test(s)) { bot.held = -1; bot.q = []; resetCrates(); return say('result', 'crates reset.'); }
-  if (i < 0 && to === null && !/drop|release|wave/.test(s)) return say('result', 'try "put the red crate on the left", "grab green" or "drop".');
+  if (i < 0 && to === null && !/drop|release|wave/.test(s)) return say('result', 'try "put the black crate on the left", "grab grey" or "drop".');
   bot.q = []; bot.cmdUntil = 0; const fy = 1 - 48 / box.h;
   if (/wave/.test(s)) bot.q = [go(.2, .15), go(.6, .15), go(.2, .15), go(.6, .15)];
   else {
@@ -170,7 +171,7 @@ function figure(cx, cy, s, P, col = INK, face = true) {
   const at = p => [cx + p[0] * s, cy + p[1] * s];
   for (const [a, b] of [['ls', 'rs'], ['ls', 'le'], ['le', 'lw'], ['rs', 're'], ['re', 'rw'], ['ls', 'lh'], ['rs', 'rh'], ['lh', 'rh'], ['lh', 'lk'], ['lk', 'la'], ['rh', 'rk'], ['rk', 'ra']]) line(at(P[a]), at(P[b]), col, Math.max(3, s * .045));
   const h = at(P.hd), r = s * .2;
-  g.fillStyle = '#07080a'; g.strokeStyle = col; g.lineWidth = Math.max(3, s * .045); g.beginPath(); g.arc(h[0], h[1], r, 0, 7); g.fill(); g.stroke();
+  g.fillStyle = PAPER; g.strokeStyle = col; g.lineWidth = Math.max(3, s * .045); g.beginPath(); g.arc(h[0], h[1], r, 0, 7); g.fill(); g.stroke();
   if (!face) return;
   const lx = clamp((ptr.x - h[0]) / 300, -1, 1) * r * .12, ly = clamp((ptr.y - h[1]) / 300, -1, 1) * r * .12, blink = t % 3.6 < .14;
   for (const e of [-1, 1]) blink ? line([h[0] + e * r * .38 - 4, h[1] - r * .12], [h[0] + e * r * .38 + 4, h[1] - r * .12], HI, 2) : dot([h[0] + e * r * .38 + lx, h[1] - r * .12 + ly], Math.max(2, r * .11), HI);
@@ -207,7 +208,7 @@ function drawRunner(dt) {
   const ducking = t < run.duck;
   run.y += run.vy * dt; run.vy -= 9.5 * dt; if (run.y <= 0) { run.y = 0; run.vy = 0; }
   if ((run.next -= dt) <= 0) { run.obs.push({ x: 1.05, high: Math.random() < .45, done: false }); run.next = 1.7 + Math.random(); }
-  line([box.x, fy], [box.x + box.w, fy], '#3a4150', 2);
+  line([box.x, fy], [box.x + box.w, fy], LINE2, 2);
   for (let i = 0; i < 7; i++) { const x = box.x + ((i * box.w / 7 - t * box.w * .34) % box.w + box.w) % box.w; line([x, fy + 8], [x - 14, fy + 18], DIM, 2); }
   for (const o of run.obs) {
     o.x -= dt * .34;
@@ -224,21 +225,21 @@ function drawRunner(dt) {
   if (ducking) { for (const k of ['hd', 'ls', 'rs', 'le', 're', 'lw', 'rw']) P[k][1] += .55; P.lh[1] += .4; P.rh[1] += .4; P.lk = [-.5, .6]; P.rk = [.5, .6]; }
   figure(px, fy - s * .95 - run.y * s * 1.6, s, P, t < run.flash ? BLZ : INK, false);
   text(`cleared ${run.score}   bumped ${run.hits}`, box.x + box.w - 8, box.y + 12, HI, 12, 'right');
-  text('controller: tap, space, ↑ ↓ or buttons', box.x + 8, box.y + box.h - 10, '#98a0af', 11);
+  text('controller: tap, space, ↑ ↓ or buttons', box.x + 8, box.y + box.h - 10, MUTE, 11);
 }
 
 /* ---------- experience: a drone flies the route ---------- */
 const drone = { x: .5, y: .4, trail: [] };
 function drawDrone() {
   const pts = [[.14, .74, 'college', 'Easwari · B.E.'], [.38, .42, 'drone club', 'joint secretary'], [.6, .66, 'SAE ADDC', 'heavy-lift UAV'], [.84, .28, 'ABB CoE', 'research intern']].map(([x, y, a, b]) => [...toPx(x, y), a, b]);
-  g.setLineDash([5, 7]); for (let i = 1; i < pts.length; i++) line(pts[i - 1], pts[i], '#3a4150', 1.5); g.setLineDash([]);
+  g.setLineDash([5, 7]); for (let i = 1; i < pts.length; i++) line(pts[i - 1], pts[i], LINE2, 1.5); g.setLineDash([]);
   const i = Math.floor(t / 2.6) % 4, inB = ptr.in && ptr.x > box.x && ptr.y > box.y && ptr.y < box.y + box.h;
   const goal = inB ? [(ptr.x - box.x) / box.w, (ptr.y - box.y) / box.h] : [(pts[i][0] - box.x) / box.w, (pts[i][1] - box.y) / box.h - .16];
   const vx = goal[0] - drone.x; drone.x += vx * .04; drone.y += (goal[1] - drone.y) * .04;
   const [x, y] = toPx(drone.x, drone.y + Math.sin(t * 3) * .008), r = Math.min(46, box.w * .09), tilt = clamp(vx, -.3, .3);
   drone.trail.push([x, y]); if (drone.trail.length > 40) drone.trail.shift();
-  drone.trail.forEach((p, k) => dot(p, 1.5, `rgba(198,255,74,${k / 60})`));
-  pts.forEach(([px, py, a, b], k) => { const on = Math.hypot(px - x, py - y) < r * 3; tag(a, px - 42, py - 14, 84, 30, on ? HI : '#5a6272'); text(b, px, py + 28, on ? INK : '#98a0af', 11, 'center'); });
+  drone.trail.forEach((p, k) => dot(p, 1.5, `rgba(11,11,11,${k / 60})`));
+  pts.forEach(([px, py, a, b], k) => { const on = Math.hypot(px - x, py - y) < r * 3; tag(a, px - 42, py - 14, 84, 30, on ? HI : '#b4b4ae'); text(b, px, py + 28, on ? INK : MUTE, 11, 'center'); });
   g.save(); g.translate(x, y); g.rotate(tilt);
   line([-r, 0], [r, 0], INK, 5); g.fillStyle = INK; g.fillRect(-r * .3, -7, r * .6, 16); dot([0, 4], 4, BLZ);
   for (const e of [-1, 1]) { line([e * r, 0], [e * r, -9], INK, 4); const w = r * .55 * Math.abs(Math.cos(t * 31 + e)); line([e * r - w, -10], [e * r + w, -10], HI, 2.5); line([e * r * .25, 9], [e * r * .4, 20], INK, 3); }
@@ -260,7 +261,7 @@ function drawSkills() {
     g.globalAlpha = on ? 1 : rel ? .85 : .35;
     g.strokeStyle = HI; g.lineWidth = on ? 2.5 : 1; g.strokeRect(x, y, w, h);
     if (on) { g.fillStyle = HI; g.fillRect(x, y, w, h); }
-    text(c.n, x + w / 2, y + h / 2, on ? '#000' : INK, 12, 'center');
+    text(c.n, x + w / 2, y + h / 2, on ? PAPER : INK, 12, 'center');
     g.globalAlpha = 1;
   }
 }
@@ -291,7 +292,7 @@ function renderStage() {
 const SCENES = {
   me: { tab: 'Me', draw: drawMe, html: `<p class="k">subject_01 · Chennai</p><h2>Ajay Krishna</h2><p>I build AI that <b>sees</b> and <b>acts</b>: LLM agents, real-time computer vision and privacy-preserving on-device ML.</p><p class="sub">Robotics &amp; Automation student, looking for an AI/ML Engineer internship. This whole site is how a machine might look at me.</p>${chipsRow([['Human view', 'human'], ['Machine view', 'machine'], ['Show me Stelee →', 'go:stelee']])}` },
   stelee: { tab: 'Stelee', draw: null, html: `<p class="k">co-built · open source · Apache 2.0</p><h2>Stelee</h2>${mediaRow('Real extension', 'Try the demo')}<p>An AI browser agent for Chrome. Local or cloud LLMs across 6 providers drive the page with native tool calling and a JSON fallback.</p><ul><li>Sees numbered interactive elements from the DevTools Protocol snapshot and accessibility tree, including iframes and shadow DOM</li><li>Masks 11 categories of sensitive data on-device before any prompt is sent</li><li>ONNX face blur and OCR blackout for screenshots; 4 safety controls; automated tests</li></ul><p class="sub" data-only="real">This is the actual extension running a task on a fictional shop. Want to poke at the idea yourself? Try the demo.</p><p class="sub" data-only="toy">Demo: drag the slider; left is you, right is what the model gets. Type your own fake data.</p><div class="row"><button type="button" data-only="toy" data-do="fill">Let the agent fill the form</button><button type="button" data-do="url:https://github.com/Alta-04/Stelee">Code ↗</button></div>` },
-  robot: { tab: 'Robot', draw: drawRobot, html: `<p class="k">LLM → industrial robot</p><h2>Talk to the arm</h2><p>I built a Python bridge that turns natural-language LLM prompts into ABB robot commands through Robot Web Services, run in RobotStudio.</p><p>During my ABB internship I also drove an IRB 120 with hand gestures. Move your pointer over the stage and this toy arm follows <b>it</b>.</p><p class="sub">Toy version: commands are parsed by a script here, not an LLM. Type one below, or try:</p>${chipsRow([['red → left', 'cmd:put the red crate on the left'], ['green → middle', 'cmd:put the green crate in the middle'], ['wave', 'cmd:wave'], ['reset', 'cmd:reset']])}` },
+  robot: { tab: 'Robot', draw: drawRobot, html: `<p class="k">LLM → industrial robot</p><h2>Talk to the arm</h2><p>I built a Python bridge that turns natural-language LLM prompts into ABB robot commands through Robot Web Services, run in RobotStudio.</p><p>During my ABB internship I also drove an IRB 120 with hand gestures. Move your pointer over the stage and this toy arm follows <b>it</b>.</p><p class="sub">Toy version: commands are parsed by a script here, not an LLM. Type one below, or try:</p>${chipsRow([['black → left', 'cmd:put the black crate on the left'], ['grey → middle', 'cmd:put the grey crate in the middle'], ['wave', 'cmd:wave'], ['reset', 'cmd:reset']])}` },
   ghost: { tab: 'GhostCam', draw: drawGhost, html: `<p class="k">real-time avatar overlay</p><h2>GhostCam</h2>${mediaRow('Real recording', 'Browser remake')}<p>A macOS app I created: your webcam face and pose drive a live stickman for OBS streaming, with 38 expression and action animations, fully on-device.</p><ul><li>Python, MediaPipe blendshapes, OpenCV, NumPy, PySide6</li></ul><p class="sub" data-only="real">Real recording of the app. Want to try the idea in your browser? Open the remake.</p><p class="sub" data-only="toy">Browser remake: move your pointer and the stickman reaches for it. A few sample animations:</p>${chipsRow([['wave', 'act:wave'], ['dance', 'act:dance'], ['jump', 'act:jump'], ['surprised', 'act:surprised']], 'toy')}` },
   ukiyo: { tab: 'UKiyo', draw: drawRunner, html: `<p class="k">co-developed · webcam game controller</p><h2>UKiyo</h2>${mediaRow('Real capture', 'Browser remake')}<p>Your body is the gamepad. A webcam feed becomes full-body motion and gesture input, demonstrated with Minecraft, a Pygame runner and a Godot game.</p><ul><li>Python, MediaPipe, OpenCV</li></ul><p class="sub" data-only="real">Real capture of the project. There is also a small browser remake you can play with a tap, space or the buttons.</p><p class="sub" data-only="toy">Browser remake: tap, press space or use the buttons to jump and duck.</p>${chipsRow([['↑ jump', 'jump'], ['↓ duck', 'duck']], 'toy')}` },
   log: { tab: 'Experience', draw: drawDrone, html: `<p class="k">memory log</p><h2>Where I've been</h2><p><b>Research Intern, ABB Centre of Excellence</b><br><span class="sub">Easwari Engineering College · May – Sep 2026</span></p><ul><li>Real-time hand-gesture control of an ABB IRB 120: OpenCV and cvzone tracking streamed over my own TCP socket server to RAPID</li><li>Fixed socket and VM networking problems to get live, low-latency response</li></ul><p><b>Technical Support Consultant, Rosh AI</b> <span class="sub">· 2026</span><br>Set up and calibrated an ABB GoFa cobot on site over 5 days for an AI-driven inspection application.</p><p><b>Drones</b><br>National-level SAE ADDC with a custom heavy-lift UAV. As Drone Club Joint Secretary, ran a workshop and demos for 50+ first-years.</p><p class="sub">B.E. Robotics and Automation, CGPA 8.55 (through sem 4), expected June 2028.</p>` },
@@ -365,7 +366,7 @@ const INTENT = [
 let turn = 0;
 async function ask(q) {
   q = q.trim(); if (!q) return; const me = ++turn;
-  if (scene === 'robot' && /crate|red|green|white|grab|drop|release|wave|reset|left|right|middle/i.test(q)) return command(q);
+  if (scene === 'robot' && /crate|black|grey|white|grab|drop|release|wave|reset|left|right|middle/i.test(q)) return command(q);
   const hit = INTENT.find(r => r[0].test(q));
   say('thought', `visitor asks "${q}"`);
   if (!hit) return say('result', 'outside my script. Ask about projects, robots, skills or experience, or email him.');
