@@ -10,29 +10,23 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="scroll" aria-hidden="true"></div>
 <div id="app">
   <canvas id="view" aria-hidden="true"></canvas>
   <header>
     <b>ajay<i>.agent</i></b>
-    <span id="rec"><em></em><span id="status">watching nothing yet</span></span>
-    <button id="camBtn" type="button">Camera: off</button>
+    <span id="rec" class="live"><em></em><span id="status">looking at: me</span></span>
     <button type="button" data-facts>Just the facts</button>
   </header>
   <main id="panel" aria-live="polite"></main>
   <div id="stage"></div>
-  <figure id="pip" hidden><canvas id="pipc" width="320" height="240"></canvas><figcaption>visitor: probably a recruiter</figcaption></figure>
   <footer>
     <div id="log" aria-live="polite"></div>
-    <nav id="rail" aria-label="Scenes"></nav>
     <form id="cmd"><span>&gt;</span><input id="q" autocomplete="off" aria-label="Ask the agent" placeholder="ask: what has he built with vision?"><button>Run</button></form>
   </footer>
+  <nav id="dots" aria-label="Sections"></nav>
+  <div id="hint">scroll ↓</div>
   <div id="cursor" aria-hidden="true"><svg width="22" height="26" viewBox="0 0 18 22"><path d="M1 1l15 9.5-6.6 1.4L13 20l-3 1.4-3.6-8.1L1 18z"/></svg><span>agent</span></div>
-  <div id="boot" role="dialog" aria-modal="true" aria-label="Start">
-    <p class="k">vision system ready</p>
-    <h1>Before you look at me,<br>can I look at you?</h1>
-    <p>Turn on your camera and this portfolio reacts to your body: move a robot arm, puppet a stickman, play with your head. Video is processed inside this tab and never uploaded.</p>
-    <div><button type="button" id="yes">Let it see me</button><button type="button" id="no">Stay anonymous</button></div>
-  </div>
 </div>
 
 <article id="facts">
