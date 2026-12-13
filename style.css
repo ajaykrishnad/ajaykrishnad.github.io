@@ -20,7 +20,7 @@ header b{font:600 15px var(--mono);letter-spacing:-.01em}header i{font-style:nor
 #rec em{width:7px;height:7px;border-radius:50%;background:var(--mute);flex:none}
 #rec.live em{background:var(--ink);animation:bl 1.4s infinite}
 @keyframes bl{50%{opacity:.15}}
-#panel{position:absolute;left:0;top:56px;bottom:112px;width:min(470px,42vw);padding:4px 8px 16px 28px;overflow:auto;z-index:3;scrollbar-width:thin;display:flex;flex-direction:column}
+#panel{position:absolute;left:0;top:56px;bottom:36px;width:min(470px,42vw);padding:4px 8px 16px 28px;overflow:auto;z-index:3;scrollbar-width:thin;display:flex;flex-direction:column}
 #panel>div{margin:auto 0;animation:in .45s both}
 @keyframes in{from{opacity:0;transform:translateY(12px)}}
 .k{font:11px var(--mono);color:var(--mute);margin:0 0 14px;letter-spacing:.14em;text-transform:uppercase}
@@ -33,14 +33,6 @@ header b{font:600 15px var(--mono);letter-spacing:-.01em}header i{font-style:nor
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 .big{display:block;font:500 clamp(14px,1.7vw,18px) var(--mono);padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none;overflow-wrap:anywhere}
 .big:hover{border-color:var(--ink)}
-footer{position:absolute;left:0;right:0;bottom:0;padding:0 16px max(10px,env(safe-area-inset-bottom));z-index:6;background:linear-gradient(#fbfbfa00,var(--bg) 40%)}
-#log{font:12px/1.5 var(--mono);color:var(--mute);height:54px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;max-width:900px;margin:0 auto}
-#log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}#log b{color:var(--ink)}
-#cmd{display:flex;align-items:center;gap:8px;max-width:900px;margin:0 auto;border:1px solid var(--line);border-radius:3px;background:#fff;padding:4px 4px 4px 12px}
-#cmd:focus-within{border-color:var(--ink)}
-#cmd span{color:var(--ink);font-family:var(--mono)}
-#q{flex:1;background:none;border:0;outline:0;font-size:16px;padding:6px 0}
-#cmd button{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #cursor{position:absolute;left:0;top:0;z-index:20;pointer-events:none;opacity:0;transition:transform .7s cubic-bezier(.3,.8,.2,1),opacity .3s}
 #cursor.on{opacity:1}#cursor path{fill:var(--ink);stroke:#fff;stroke-width:1.2}
 #cursor span{position:absolute;left:18px;top:20px;background:var(--ink);color:#fff;font:600 11px var(--mono);padding:1px 7px;border-radius:9px}
@@ -50,7 +42,7 @@ footer{position:absolute;left:0;right:0;bottom:0;padding:0 16px max(10px,env(saf
 #dots button span{opacity:0;transition:opacity .2s;background:#fbfbfae6;padding:0 4px}
 #dots button[aria-current=true]::after{background:var(--ink);border-color:var(--ink)}
 @media(hover:hover){#dots button:hover span{opacity:1}#dots button:hover{border:0}}
-#hint{position:absolute;right:18px;bottom:118px;z-index:4;font:11px var(--mono);color:var(--mute);pointer-events:none;animation:nudge 1.6s infinite}
+#hint{position:absolute;right:18px;bottom:20px;z-index:4;font:11px var(--mono);color:var(--mute);pointer-events:none;animation:nudge 1.6s infinite}
 @keyframes nudge{50%{transform:translateY(4px)}}
 .shot{margin:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 .shot img,.shot video{display:block;max-width:100%;min-height:0;max-height:calc(100% - 28px);object-fit:contain;border:1px solid var(--line);border-radius:6px;background:#fff;box-shadow:0 24px 50px -28px rgba(0,0,0,.45)}
@@ -79,9 +71,8 @@ footer{position:absolute;left:0;right:0;bottom:0;padding:0 16px max(10px,env(saf
 body.facts{background:#fff;color:#111}body.facts #app{display:none}body.facts #facts{display:block}
 #facts button{background:#111;color:#fff}#facts h1{font:400 48px var(--serif);margin:18px 0 6px}#facts h2{font-size:21px;border-bottom:2px solid #111;margin-top:28px}#facts h3{font-size:16px;margin-bottom:4px}
 @media(max-width:820px){
-  #panel{width:auto;right:0;top:calc(56px + (100% - 140px)*.48);bottom:84px;padding:4px 18px 16px}
-  #log{height:18px}footer{background:var(--bg)}
-  #hint{bottom:88px}
+  #panel{width:auto;right:0;top:calc(56px + (100% - 80px)*.48);bottom:max(20px,env(safe-area-inset-bottom));padding:4px 18px 16px}
+  #hint{bottom:max(8px,env(safe-area-inset-bottom))}
   #dots button span{display:none}
   #panel>div{margin:0}
   #panel h2{font-size:42px}

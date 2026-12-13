@@ -13,8 +13,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 function size() {
   const d = Math.min(devicePixelRatio || 1, 2);
   W = innerWidth; H = innerHeight; view.width = W * d; view.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
-  if (W > 820) { const px = Math.min(470, W * .42); box = { x: px + 16, y: 64, w: W - px - 32, h: H - 182 }; }
-  else box = { x: 10, y: 56, w: W - 20, h: (H - 140) * .48 - 6 };
+  if (W > 820) { const px = Math.min(470, W * .42); box = { x: px + 16, y: 64, w: W - px - 32, h: H - 100 }; }
+  else box = { x: 10, y: 56, w: W - 20, h: (H - 80) * .48 - 6 };
   Object.assign(stage.style, { left: box.x + 'px', top: box.y + 'px', width: box.w + 'px', height: box.h + 'px' });
 }
 
@@ -146,15 +146,15 @@ function drawRobot() {
   text(`following: ${bot.q.length || t < bot.cmdUntil ? 'your command' : bot.src}`, box.x + 8, box.y + 12, HI, 11);
   text(`target  x ${(bot.x * 1000 | 0)}  y ${((1 - bot.y) * 1000 | 0)}`, box.x + 8, box.y + 28, MUTE, 11);
 }
-const grab = i => { if (i >= 0) { bot.held = i; say('tool', `gripper.close() · ${crates[i].n} crate`); } };
-const drop = () => { if (bot.held < 0) return; const c = crates[bot.held]; c.x = clamp(c.x, .04, .96); say('tool', `gripper.open() · ${c.n} crate placed`); bot.held = -1; };
+const grab = i => { if (i >= 0) { bot.held = i; } };
+const drop = () => { if (bot.held < 0) return; const c = crates[bot.held]; c.x = clamp(c.x, .04, .96); bot.held = -1; };
 function command(s) {
   s = s.toLowerCase();
   const i = crates.findIndex(c => s.includes(c.n));
   const to = /left/.test(s) ? .1 : /right/.test(s) ? .9 : /middle|centre|center/.test(s) ? .5 : null;
   const go = (x, y) => [() => { bot.tx = x; bot.ty = y; }, .7];
-  if (/reset/.test(s)) { bot.held = -1; bot.q = []; resetCrates(); return say('result', 'crates reset.'); }
-  if (i < 0 && to === null && !/drop|release|wave/.test(s)) return say('result', 'try "put the black crate on the left", "grab grey" or "drop".');
+  if (/reset/.test(s)) { bot.held = -1; bot.q = []; resetCrates(); return; }
+  if (i < 0 && to === null && !/drop|release|wave/.test(s)) return;
   bot.q = []; bot.cmdUntil = 0; const fy = 1 - 48 / box.h;
   if (/wave/.test(s)) bot.q = [go(.2, .15), go(.6, .15), go(.2, .15), go(.6, .15)];
   else {
@@ -162,7 +162,6 @@ function command(s) {
     if (to !== null) bot.q.push(go(to, .35), go(to, fy), [drop, .4], go(to, .4));
     else if (/drop|release/.test(s)) bot.q.push([drop, .3]);
   }
-  say('thought', `parsed "${s}" into ${bot.q.length} motion steps`);
 }
 
 /* ---------- ghostcam ---------- */
@@ -197,35 +196,6 @@ function drawGhost() {
   line([box.x + box.w * .1, cy + s * .97], [box.x + box.w * .9, cy + s * .97], DIM, 2);
   figure(cx, cy + jy * s, s, P, INK);
   tag('puppet: follows your pointer', cx - s * .85, cy - s * 1.3, s * 1.7, s * 2.35);
-}
-
-/* ---------- ukiyo runner ---------- */
-const run = { y: 0, vy: 0, duck: 0, obs: [], next: 1, score: 0, hits: 0, flash: 0 };
-const jump = () => { if (run.y === 0) run.vy = 3.4; };
-const duck = () => { run.duck = t + .8; };
-function drawRunner(dt) {
-  const fy = box.y + box.h * .84, s = Math.min(box.h * .2, box.w * .14), px = box.x + box.w * .18;
-  const ducking = t < run.duck;
-  run.y += run.vy * dt; run.vy -= 9.5 * dt; if (run.y <= 0) { run.y = 0; run.vy = 0; }
-  if ((run.next -= dt) <= 0) { run.obs.push({ x: 1.05, high: Math.random() < .45, done: false }); run.next = 1.7 + Math.random(); }
-  line([box.x, fy], [box.x + box.w, fy], LINE2, 2);
-  for (let i = 0; i < 7; i++) { const x = box.x + ((i * box.w / 7 - t * box.w * .34) % box.w + box.w) % box.w; line([x, fy + 8], [x - 14, fy + 18], DIM, 2); }
-  for (const o of run.obs) {
-    o.x -= dt * .34;
-    const x = box.x + o.x * box.w, ob = o.high ? [x - s * .25, fy - s * 2.5, s * .5, s * 1.25] : [x - s * .22, fy - s * .6, s * .44, s * .6];
-    g.fillStyle = o.high ? BLZ : HI; g.globalAlpha = .85; g.fillRect(...ob); g.globalAlpha = 1;
-    text(o.high ? 'duck' : 'jump', x, ob[1] - 10, o.high ? BLZ : HI, 11, 'center');
-    if (!o.done && x < px) { o.done = true; const ok = o.high ? ducking : run.y > .2; ok ? run.score++ : (run.hits++, run.flash = t + .3); }
-  }
-  run.obs = run.obs.filter(o => o.x > -.1);
-  const c = Math.sin(t * 13), P = rest();
-  P.lk = [-.2 + c * .25, .45]; P.la = [-.25 + c * .45, .85 - Math.max(0, c) * .25]; P.rk = [.2 - c * .25, .45]; P.ra = [.25 - c * .45, .85 - Math.max(0, -c) * .25];
-  P.lw = [-.45 - c * .25, -.15]; P.rw = [.45 + c * .25, -.15];
-  if (run.y > 0) { P.lk = [-.3, .3]; P.la = [-.15, .6]; P.rk = [.3, .3]; P.ra = [.15, .6]; P.lw = [-.5, -1.1]; P.rw = [.5, -1.1]; }
-  if (ducking) { for (const k of ['hd', 'ls', 'rs', 'le', 're', 'lw', 'rw']) P[k][1] += .55; P.lh[1] += .4; P.rh[1] += .4; P.lk = [-.5, .6]; P.rk = [.5, .6]; }
-  figure(px, fy - s * .95 - run.y * s * 1.6, s, P, t < run.flash ? BLZ : INK, false);
-  text(`cleared ${run.score}   bumped ${run.hits}`, box.x + box.w - 8, box.y + 12, HI, 12, 'right');
-  text('controller: tap, space, ↑ ↓ or buttons', box.x + 8, box.y + box.h - 10, MUTE, 11);
 }
 
 /* ---------- experience: a drone flies the route ---------- */
@@ -274,14 +244,14 @@ function pickSkill(n) {
 const chipsRow = (a, only) => `<div class="row"${only ? ` data-only="${only}"` : ''}>${a.map(([l, v]) => `<button type="button" data-do="${v}">${l}</button>`).join('')}</div>`;
 const mediaRow = (a, b) => `<div class="row"><button type="button" data-do="media:real">${a}</button><button type="button" data-do="media:toy">${b}</button></div>`;
 // real recordings and screenshots; the canvas versions stay as the "try it yourself" mode
-const media = { stelee: 'real', ghost: 'real', ukiyo: 'real' };
+const media = { stelee: 'real', robot: 'real', ghost: 'real', ukiyo: 'real' };
 const REAL = {
+  robot: `<figure class="shot"><video src="gesture-demo.mp4" poster="gesture-poster.jpg" muted loop playsinline disablepictureinpicture ${REDUCED ? 'controls' : 'autoplay'} aria-label="Screen recording: hand gestures read from a webcam controlling an ABB robot in RobotStudio"></video><figcaption>Real recording: hand gestures from the webcam moving an ABB robot in RobotStudio.</figcaption></figure>`,
   stelee: `<figure class="shot"><img src="stelee-ui.webp" alt="Stelee side panel next to a demo shop, showing a run log with masked values and a token budget"><figcaption>The real extension on a fictional shop: step log, masked values, token budget.</figcaption></figure>`,
   ghost: `<figure class="shot"><video src="ghostcam-demo.mp4" poster="ghostcam-poster.jpg" muted loop playsinline disablepictureinpicture ${REDUCED ? 'controls' : 'autoplay'} aria-label="Screen recording: webcam on the left, the GhostCam stickman copying the gestures on the right"></video><figcaption>Real screen recording: my webcam on the left, the stickman following on the right.</figcaption></figure>`,
   ukiyo: `<figure class="shot"><img src="ukiyo-minecraft.webp" alt="Webcam pose skeleton on the left controlling a Minecraft character on the right at 60 FPS"><figcaption>Real capture: webcam pose on the left, Minecraft moving with it on the right.</figcaption></figure>`
 };
 const isReal = () => !!REAL[scene] && media[scene] === 'real';
-const playing = () => scene === 'ukiyo' && media.ukiyo === 'toy';
 function renderStage() {
   stage.innerHTML = '';
   if (isReal()) stage.innerHTML = REAL[scene]; else if (scene === 'stelee') buildStelee();
@@ -292,9 +262,9 @@ function renderStage() {
 const SCENES = {
   me: { tab: 'Me', draw: drawMe, html: `<p class="k">subject_01 · Chennai</p><h2>Ajay Krishna</h2><p>I build AI that <b>sees</b> and <b>acts</b>: LLM agents, real-time computer vision and privacy-preserving on-device ML.</p><p class="sub">Robotics &amp; Automation student, looking for an AI/ML Engineer internship. This whole site is how a machine might look at me.</p>${chipsRow([['Human view', 'human'], ['Machine view', 'machine'], ['Show me Stelee →', 'go:stelee']])}` },
   stelee: { tab: 'Stelee', draw: null, html: `<p class="k">co-built · open source · Apache 2.0</p><h2>Stelee</h2>${mediaRow('Real extension', 'Try the demo')}<p>An AI browser agent for Chrome. Local or cloud LLMs across 6 providers drive the page with native tool calling and a JSON fallback.</p><ul><li>Sees numbered interactive elements from the DevTools Protocol snapshot and accessibility tree, including iframes and shadow DOM</li><li>Masks 11 categories of sensitive data on-device before any prompt is sent</li><li>ONNX face blur and OCR blackout for screenshots; 4 safety controls; automated tests</li></ul><p class="sub" data-only="real">This is the actual extension running a task on a fictional shop. Want to poke at the idea yourself? Try the demo.</p><p class="sub" data-only="toy">Demo: drag the slider; left is you, right is what the model gets. Type your own fake data.</p><div class="row"><button type="button" data-only="toy" data-do="fill">Let the agent fill the form</button><button type="button" data-do="url:https://github.com/Alta-04/Stelee">Code ↗</button></div>` },
-  robot: { tab: 'Robot', draw: drawRobot, html: `<p class="k">LLM → industrial robot</p><h2>Talk to the arm</h2><p>I built a Python bridge that turns natural-language LLM prompts into ABB robot commands through Robot Web Services, run in RobotStudio.</p><p>During my ABB internship I also drove an IRB 120 with hand gestures. Move your pointer over the stage and this toy arm follows <b>it</b>.</p><p class="sub">Toy version: commands are parsed by a script here, not an LLM. Type one below, or try:</p>${chipsRow([['black → left', 'cmd:put the black crate on the left'], ['grey → middle', 'cmd:put the grey crate in the middle'], ['wave', 'cmd:wave'], ['reset', 'cmd:reset']])}` },
+  robot: { tab: 'Robot', draw: drawRobot, html: `<p class="k">LLM → industrial robot</p><h2>Talk to the arm</h2>${mediaRow('Gesture control', 'Toy arm')}<p>I built a Python bridge that turns natural-language LLM prompts into ABB robot commands through Robot Web Services, run in RobotStudio.</p><p>During my ABB internship I also drove an IRB 120 with hand gestures: OpenCV tracking, streamed over a TCP socket to RAPID.</p><p class="sub" data-only="real">Real recording of the gesture controller. Want to play with the idea? Open the toy arm.</p><p class="sub" data-only="toy">Toy arm: move your pointer over the stage and it follows. Commands are parsed by a script here, not an LLM. Try one:</p>${chipsRow([['black → left', 'cmd:put the black crate on the left'], ['grey → middle', 'cmd:put the grey crate in the middle'], ['wave', 'cmd:wave'], ['reset', 'cmd:reset']], 'toy')}` },
   ghost: { tab: 'GhostCam', draw: drawGhost, html: `<p class="k">real-time avatar overlay</p><h2>GhostCam</h2>${mediaRow('Real recording', 'Browser remake')}<p>A macOS app I created: your webcam face and pose drive a live stickman for OBS streaming, with 38 expression and action animations, fully on-device.</p><ul><li>Python, MediaPipe blendshapes, OpenCV, NumPy, PySide6</li></ul><p class="sub" data-only="real">Real recording of the app. Want to try the idea in your browser? Open the remake.</p><p class="sub" data-only="toy">Browser remake: move your pointer and the stickman reaches for it. A few sample animations:</p>${chipsRow([['wave', 'act:wave'], ['dance', 'act:dance'], ['jump', 'act:jump'], ['surprised', 'act:surprised']], 'toy')}` },
-  ukiyo: { tab: 'UKiyo', draw: drawRunner, html: `<p class="k">co-developed · webcam game controller</p><h2>UKiyo</h2>${mediaRow('Real capture', 'Browser remake')}<p>Your body is the gamepad. A webcam feed becomes full-body motion and gesture input, demonstrated with Minecraft, a Pygame runner and a Godot game.</p><ul><li>Python, MediaPipe, OpenCV</li></ul><p class="sub" data-only="real">Real capture of the project. There is also a small browser remake you can play with a tap, space or the buttons.</p><p class="sub" data-only="toy">Browser remake: tap, press space or use the buttons to jump and duck.</p>${chipsRow([['↑ jump', 'jump'], ['↓ duck', 'duck']], 'toy')}` },
+  ukiyo: { tab: 'UKiyo', draw: null, html: `<p class="k">co-developed · webcam game controller</p><h2>UKiyo</h2><p>Your body is the gamepad. A webcam feed becomes full-body motion and gesture input, demonstrated with Minecraft, a Pygame runner and a Godot game.</p><ul><li>Python, MediaPipe, OpenCV</li></ul><p class="sub">Real capture: the pose skeleton on the left is what moves the character on the right.</p>` },
   log: { tab: 'Experience', draw: drawDrone, html: `<p class="k">memory log</p><h2>Where I've been</h2><p><b>Research Intern, ABB Centre of Excellence</b><br><span class="sub">Easwari Engineering College · May – Sep 2026</span></p><ul><li>Real-time hand-gesture control of an ABB IRB 120: OpenCV and cvzone tracking streamed over my own TCP socket server to RAPID</li><li>Fixed socket and VM networking problems to get live, low-latency response</li></ul><p><b>Technical Support Consultant, Rosh AI</b> <span class="sub">· 2026</span><br>Set up and calibrated an ABB GoFa cobot on site over 5 days for an AI-driven inspection application.</p><p><b>Drones</b><br>National-level SAE ADDC with a custom heavy-lift UAV. As Drone Club Joint Secretary, ran a workshop and demos for 50+ first-years.</p><p class="sub">B.E. Robotics and Automation, CGPA 8.55 (through sem 4), expected June 2028.</p>` },
   skills: { tab: 'Skills', draw: drawSkills, html: `<p class="k">claims, with evidence</p><h2>Skills</h2><p>Tap any skill to see where I used it.</p><p id="proof" style="min-height:3.2em;color:var(--hi)"></p><p class="sub">Also: Java, Dart, SQL, Flutter, Git, REST APIs, prompt engineering, structured outputs, cvzone, NumPy, LM Studio, OpenAI, Anthropic and Gemini APIs, ROS (basics), Node.js testing.<br>Speaks English, Tamil and some Hindi.</p>` },
   hire: { tab: 'Hire', draw: drawMe, html: `<p class="k">next_action</p><h2>Hire the subject.</h2><p>I want to build LLM, computer vision and agent systems as an AI/ML Engineer Intern.</p><a class="big" href="mailto:ajay.krishna.dev@outlook.com">ajay.krishna.dev@outlook.com</a><a class="big" href="https://github.com/ajaykrishnad" target="_blank" rel="noopener">github.com/ajaykrishnad ↗</a><a class="big" href="https://linkedin.com/in/ajaykrishna06" target="_blank" rel="noopener">linkedin.com/in/ajaykrishna06 ↗</a>${chipsRow([['Printable version', 'facts']])}` }
@@ -316,21 +286,14 @@ async function fill() {
   if (filling || scene !== 'stelee' || media.stelee !== 'toy') return; filling = true;
   const ins = [...stage.querySelectorAll('input:not([type=range])')], range = stage.querySelector('[type=range]');
   ins.forEach(e => { e.value = ''; e.dispatchEvent(new Event('input')); });
-  say('thought', 'fill the form using placeholders only');
   for (let i = 0; i < ins.length && ins[i].isConnected; i++) {
     const f = ins[i].closest('.f'); await point(f, .55); f.classList.add('hot');
-    say('tool', `type(element ${i + 1}, "${FIELDS[i][3]}")`);
     ins[i].value = FIELDS[i][2]; ins[i].dispatchEvent(new Event('input')); await wait(350); f.classList.remove('hot');
   }
-  if (range.isConnected) say('result', 'form filled. The model only ever handled placeholders.');
   cursor.classList.remove('on'); filling = false;
 }
 
 /* ---------- agent ---------- */
-function say(k, v) {
-  const d = document.createElement('div'), b = document.createElement('b'); b.textContent = k + ': '; d.append(b, v);
-  const log = $('#log'); log.append(d); while (log.children.length > 3) log.firstChild.remove();
-}
 async function point(el, fx = .5) {
   const r = el.getBoundingClientRect();
   cursor.classList.add('on'); cursor.style.transform = `translate(${r.left + r.width * fx}px,${r.top + r.height * .5}px)`;
@@ -346,43 +309,15 @@ function go(id, quiet) {
   $$('#dots button').forEach(b => b.setAttribute('aria-current', b.dataset.s === id));
   status('looking at: ' + id); if (id !== ORDER[0]) $('#hint').hidden = true;
   history.replaceState(null, '', '#' + id);
-  if (!quiet) say('tool', `look_at("${id}")`);
 }
 const secH = () => $('#scroll section')?.offsetHeight || innerHeight;
 function goTo(id, quiet) { if (!SCENES[id]) return; scrollTo({ top: ORDER.indexOf(id) * secH(), behavior: 'instant' }); go(id, quiet); }
 const step = d => goTo(ORDER[clamp(ORDER.indexOf(scene) + d, 0, ORDER.length - 1)]);
-const INTENT = [
-  [/weak/i, null, 'searching for weaknesses… request timed out.'],
-  [/stelee|privacy|browser|agent|best|llm/i, 'stelee', 'Stelee: a browser agent that keeps your secrets on your device.'],
-  [/robot|arm|abb|rapid/i, 'robot', 'yes, he makes robots listen. Try the arm.'],
-  [/ghost|stick|avatar/i, 'ghost', 'meet the stickman.'],
-  [/ukiyo|game|gesture|play/i, 'ukiyo', 'your body is now the controller.'],
-  [/drone|uav|experience|intern|work|educat|college|cgpa|degree/i, 'log', 'retrieving the memory log.'],
-  [/skill|stack|python|tool|tech/i, 'skills', 'listing claims with evidence.'],
-  [/hire|contact|mail|reach|linkedin|github/i, 'hire', 'excellent decision.'],
-  [/vision|camera|see|cv\b/i, 'ghost', 'vision work: GhostCam, then UKiyo and the ABB gesture control.'],
-  [/who|about|ajay|home|face/i, 'me', 'that is him.']
-];
-let turn = 0;
-async function ask(q) {
-  q = q.trim(); if (!q) return; const me = ++turn;
-  if (scene === 'robot' && /crate|black|grey|white|grab|drop|release|wave|reset|left|right|middle/i.test(q)) return command(q);
-  const hit = INTENT.find(r => r[0].test(q));
-  say('thought', `visitor asks "${q}"`);
-  if (!hit) return say('result', 'outside my script. Ask about projects, robots, skills or experience, or email him.');
-  if (hit[1]) {
-    await point($('#dots'), .5);
-    if (me !== turn) return; goTo(hit[1]); await wait(250); cursor.classList.remove('on');
-  }
-  if (me === turn) say('result', hit[2]);
-}
 function act(v) {
   if (v === 'human' || v === 'machine') mode = v;
   else if (v === 'facts') facts(true);
   else if (v.startsWith('media:')) { media[scene] = v.slice(6); renderStage(); }
   else if (v === 'fill') fill();
-  else if (v === 'jump') jump();
-  else if (v === 'duck') duck();
   else if (v.startsWith('go:')) goTo(v.slice(3));
   else if (v.startsWith('cmd:')) command(v.slice(4));
   else if (v.startsWith('act:')) { ghost.act = v.slice(4); ghost.until = t + 3; }
@@ -400,26 +335,17 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-facts]')) facts(true);
   if (e.target.closest('[data-back]')) facts(false);
 });
-$('#cmd').addEventListener('submit', e => { e.preventDefault(); ask($('#q').value); $('#q').value = ''; });
 const move = e => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.in = true; };
-let swipe = null;
 view.addEventListener('pointermove', move);
 view.addEventListener('pointerdown', e => {
-  move(e); swipe = [e.clientX, e.clientY];
+  move(e);
   if (scene === 'skills') { const c = chips.find(c => c.r && e.clientX >= c.r[0] && e.clientX <= c.r[0] + c.r[2] && e.clientY >= c.r[1] && e.clientY <= c.r[1] + c.r[3]); if (c) pickSkill(c.n); }
-});
-view.addEventListener('pointerup', e => {
-  if (!swipe) return; const dx = e.clientX - swipe[0], dy = e.clientY - swipe[1]; swipe = null;
-  if (playing() && Math.abs(dy) > 30) return dy < 0 ? jump() : duck();
-  if (playing() && Math.abs(dx) < 10) return jump();
 });
 view.addEventListener('pointerleave', () => ptr.in = false);
 addEventListener('keydown', e => {
   if (e.target.closest('input') || document.body.classList.contains('facts')) return;
   if (e.key === 'ArrowRight') step(1);
   else if (e.key === 'ArrowLeft') step(-1);
-  else if (playing() && (e.key === 'ArrowUp' || e.key === ' ' && !e.target.closest('button'))) { e.preventDefault(); jump(); }
-  else if (playing() && e.key === 'ArrowDown') { e.preventDefault(); duck(); }
 });
 addEventListener('resize', () => { size(); scrollTo({ top: ORDER.indexOf(scene) * secH(), behavior: 'instant' }); });
 addEventListener('scroll', () => {
@@ -438,5 +364,4 @@ function frame(now) {
 history.scrollRestoration = 'manual';
 size();
 goTo(location.hash.slice(1) in SCENES ? location.hash.slice(1) : 'me', true);
-say('agent', 'scanning subject… he looks employable.');
 requestAnimationFrame(frame);
