@@ -270,13 +270,30 @@ function pickSkill(n) {
 }
 
 /* ---------- scenes ---------- */
-const chipsRow = a => `<div class="row">${a.map(([l, v]) => `<button type="button" data-do="${v}">${l}</button>`).join('')}</div>`;
+const chipsRow = (a, only) => `<div class="row"${only ? ` data-only="${only}"` : ''}>${a.map(([l, v]) => `<button type="button" data-do="${v}">${l}</button>`).join('')}</div>`;
+const mediaRow = (a, b) => `<div class="row"><button type="button" data-do="media:real">${a}</button><button type="button" data-do="media:toy">${b}</button></div>`;
+// real recordings and screenshots; the canvas versions stay as the "try it yourself" mode
+const media = { stelee: 'real', ghost: 'real', ukiyo: 'real' };
+const REAL = {
+  stelee: `<figure class="shot"><img src="stelee-ui.webp" alt="Stelee side panel next to a demo shop, showing a run log with masked values and a token budget"><figcaption>The real extension on a fictional shop: step log, masked values, token budget.</figcaption></figure>`,
+  ghost: `<figure class="shot"><video src="ghostcam-demo.mp4" poster="ghostcam-poster.jpg" muted loop playsinline disablepictureinpicture ${REDUCED ? 'controls' : 'autoplay'} aria-label="Screen recording: webcam on the left, the GhostCam stickman copying the gestures on the right"></video><figcaption>Real screen recording: my webcam on the left, the stickman following on the right.</figcaption></figure>`,
+  ukiyo: `<figure class="shot"><img src="ukiyo-minecraft.webp" alt="Webcam pose skeleton on the left controlling a Minecraft character on the right at 60 FPS"><figcaption>Real capture: webcam pose on the left, Minecraft moving with it on the right.</figcaption></figure>`
+};
+const isReal = () => !!REAL[scene] && media[scene] === 'real';
+const playing = () => scene === 'ukiyo' && media.ukiyo === 'toy';
+function renderStage() {
+  stage.innerHTML = '';
+  if (isReal()) stage.innerHTML = REAL[scene]; else if (scene === 'stelee') buildStelee();
+  const m = REAL[scene] ? media[scene] : '';
+  $$('[data-only]').forEach(el => el.hidden = el.dataset.only !== m);
+  $$('[data-do^="media:"]').forEach(b => b.setAttribute('aria-pressed', b.dataset.do === 'media:' + m));
+}
 const SCENES = {
   me: { tab: 'Me', draw: drawMe, html: `<p class="k">subject_01 · Chennai</p><h2>Ajay Krishna</h2><p>I build AI that <b>sees</b> and <b>acts</b>: LLM agents, real-time computer vision and privacy-preserving on-device ML.</p><p class="sub">Robotics &amp; Automation student, looking for an AI/ML Engineer internship. This whole site is how a machine might look at me.</p>${chipsRow([['Human view', 'human'], ['Machine view', 'machine'], ['Show me Stelee →', 'go:stelee']])}` },
-  stelee: { tab: 'Stelee', draw: null, html: `<p class="k">co-built · open source · Apache 2.0</p><h2>Stelee</h2><p>An AI browser agent for Chrome. Local or cloud LLMs across 6 providers drive the page with native tool calling and a JSON fallback.</p><ul><li>Sees numbered interactive elements from the DevTools Protocol snapshot and accessibility tree, including iframes and shadow DOM</li><li>Masks 11 categories of sensitive data on-device before any prompt is sent</li><li>ONNX face blur and OCR blackout for screenshots; 4 safety controls; automated tests</li></ul><p class="sub">Drag the slider: left is you, right is what the model gets. Type your own fake data.</p><div class="row"><button type="button" data-do="fill">Let the agent fill the form</button><button type="button" data-do="url:https://github.com/Alta-04/Stelee">Code ↗</button></div>` },
+  stelee: { tab: 'Stelee', draw: null, html: `<p class="k">co-built · open source · Apache 2.0</p><h2>Stelee</h2>${mediaRow('Real extension', 'Try the demo')}<p>An AI browser agent for Chrome. Local or cloud LLMs across 6 providers drive the page with native tool calling and a JSON fallback.</p><ul><li>Sees numbered interactive elements from the DevTools Protocol snapshot and accessibility tree, including iframes and shadow DOM</li><li>Masks 11 categories of sensitive data on-device before any prompt is sent</li><li>ONNX face blur and OCR blackout for screenshots; 4 safety controls; automated tests</li></ul><p class="sub" data-only="real">This is the actual extension running a task on a fictional shop. Want to poke at the idea yourself? Try the demo.</p><p class="sub" data-only="toy">Demo: drag the slider; left is you, right is what the model gets. Type your own fake data.</p><div class="row"><button type="button" data-only="toy" data-do="fill">Let the agent fill the form</button><button type="button" data-do="url:https://github.com/Alta-04/Stelee">Code ↗</button></div>` },
   robot: { tab: 'Robot', draw: drawRobot, html: `<p class="k">LLM → industrial robot</p><h2>Talk to the arm</h2><p>I built a Python bridge that turns natural-language LLM prompts into ABB robot commands through Robot Web Services, run in RobotStudio.</p><p>During my ABB internship I also drove an IRB 120 with hand gestures. Move your pointer over the stage and this toy arm follows <b>it</b>.</p><p class="sub">Toy version: commands are parsed by a script here, not an LLM. Type one below, or try:</p>${chipsRow([['red → left', 'cmd:put the red crate on the left'], ['green → middle', 'cmd:put the green crate in the middle'], ['wave', 'cmd:wave'], ['reset', 'cmd:reset']])}` },
-  ghost: { tab: 'GhostCam', draw: drawGhost, html: `<p class="k">real-time avatar overlay</p><h2>GhostCam</h2><p>A macOS app I created: your webcam face and pose drive a live stickman for OBS streaming, with 38 expression and action animations, fully on-device.</p><ul><li>Python, MediaPipe blendshapes, OpenCV, NumPy, PySide6</li></ul><p class="sub">Move your pointer and the stickman reaches for it. A few sample animations:</p>${chipsRow([['wave', 'act:wave'], ['dance', 'act:dance'], ['jump', 'act:jump'], ['surprised', 'act:surprised']])}` },
-  ukiyo: { tab: 'UKiyo', draw: drawRunner, html: `<p class="k">co-developed · webcam game controller</p><h2>UKiyo</h2><p>Your body is the gamepad. A webcam feed becomes full-body motion and gesture input, demonstrated with Minecraft, a Pygame runner and a Godot game.</p><ul><li>Python, MediaPipe, OpenCV</li></ul><p class="sub">This is a small browser remake of the idea. Tap, press space or use the buttons to jump and duck.</p>${chipsRow([['↑ jump', 'jump'], ['↓ duck', 'duck']])}` },
+  ghost: { tab: 'GhostCam', draw: drawGhost, html: `<p class="k">real-time avatar overlay</p><h2>GhostCam</h2>${mediaRow('Real recording', 'Browser remake')}<p>A macOS app I created: your webcam face and pose drive a live stickman for OBS streaming, with 38 expression and action animations, fully on-device.</p><ul><li>Python, MediaPipe blendshapes, OpenCV, NumPy, PySide6</li></ul><p class="sub" data-only="real">Real recording of the app. Want to try the idea in your browser? Open the remake.</p><p class="sub" data-only="toy">Browser remake: move your pointer and the stickman reaches for it. A few sample animations:</p>${chipsRow([['wave', 'act:wave'], ['dance', 'act:dance'], ['jump', 'act:jump'], ['surprised', 'act:surprised']], 'toy')}` },
+  ukiyo: { tab: 'UKiyo', draw: drawRunner, html: `<p class="k">co-developed · webcam game controller</p><h2>UKiyo</h2>${mediaRow('Real capture', 'Browser remake')}<p>Your body is the gamepad. A webcam feed becomes full-body motion and gesture input, demonstrated with Minecraft, a Pygame runner and a Godot game.</p><ul><li>Python, MediaPipe, OpenCV</li></ul><p class="sub" data-only="real">Real capture of the project. There is also a small browser remake you can play with a tap, space or the buttons.</p><p class="sub" data-only="toy">Browser remake: tap, press space or use the buttons to jump and duck.</p>${chipsRow([['↑ jump', 'jump'], ['↓ duck', 'duck']], 'toy')}` },
   log: { tab: 'Experience', draw: drawDrone, html: `<p class="k">memory log</p><h2>Where I've been</h2><p><b>Research Intern, ABB Centre of Excellence</b><br><span class="sub">Easwari Engineering College · May – Sep 2026</span></p><ul><li>Real-time hand-gesture control of an ABB IRB 120: OpenCV and cvzone tracking streamed over my own TCP socket server to RAPID</li><li>Fixed socket and VM networking problems to get live, low-latency response</li></ul><p><b>Technical Support Consultant, Rosh AI</b> <span class="sub">· 2026</span><br>Set up and calibrated an ABB GoFa cobot on site over 5 days for an AI-driven inspection application.</p><p><b>Drones</b><br>National-level SAE ADDC with a custom heavy-lift UAV. As Drone Club Joint Secretary, ran a workshop and demos for 50+ first-years.</p><p class="sub">B.E. Robotics and Automation, CGPA 8.55 (through sem 4), expected June 2028.</p>` },
   skills: { tab: 'Skills', draw: drawSkills, html: `<p class="k">claims, with evidence</p><h2>Skills</h2><p>Tap any skill to see where I used it.</p><p id="proof" style="min-height:3.2em;color:var(--hi)"></p><p class="sub">Also: Java, Dart, SQL, Flutter, Git, REST APIs, prompt engineering, structured outputs, cvzone, NumPy, LM Studio, OpenAI, Anthropic and Gemini APIs, ROS (basics), Node.js testing.<br>Speaks English, Tamil and some Hindi.</p>` },
   hire: { tab: 'Hire', draw: drawMe, html: `<p class="k">next_action</p><h2>Hire the subject.</h2><p>I want to build LLM, computer vision and agent systems as an AI/ML Engineer Intern.</p><a class="big" href="mailto:ajay.krishna.dev@outlook.com">ajay.krishna.dev@outlook.com</a><a class="big" href="https://github.com/ajaykrishnad" target="_blank" rel="noopener">github.com/ajaykrishnad ↗</a><a class="big" href="https://linkedin.com/in/ajaykrishna06" target="_blank" rel="noopener">linkedin.com/in/ajaykrishna06 ↗</a>${chipsRow([['Printable version', 'facts']])}` }
@@ -295,7 +312,7 @@ function buildStelee() {
 }
 let filling = false;
 async function fill() {
-  if (filling || scene !== 'stelee') return; filling = true;
+  if (filling || scene !== 'stelee' || media.stelee !== 'toy') return; filling = true;
   const ins = [...stage.querySelectorAll('input:not([type=range])')], range = stage.querySelector('[type=range]');
   ins.forEach(e => { e.value = ''; e.dispatchEvent(new Event('input')); });
   say('thought', 'fill the form using placeholders only');
@@ -322,7 +339,7 @@ function go(id, quiet) {
   if (!SCENES[id]) return;
   scene = id; meT = t; mode = 'auto'; bot.q = [];
   panel.innerHTML = `<div>${SCENES[id].html}</div>`; panel.scrollTop = 0;
-  stage.innerHTML = ''; if (id === 'stelee') buildStelee();
+  renderStage();
   if (id === 'skills') pickSkill(skill);
   if (id === 'hire') mode = 'machine';
   $$('#dots button').forEach(b => b.setAttribute('aria-current', b.dataset.s === id));
@@ -361,6 +378,7 @@ async function ask(q) {
 function act(v) {
   if (v === 'human' || v === 'machine') mode = v;
   else if (v === 'facts') facts(true);
+  else if (v.startsWith('media:')) { media[scene] = v.slice(6); renderStage(); }
   else if (v === 'fill') fill();
   else if (v === 'jump') jump();
   else if (v === 'duck') duck();
@@ -391,16 +409,16 @@ view.addEventListener('pointerdown', e => {
 });
 view.addEventListener('pointerup', e => {
   if (!swipe) return; const dx = e.clientX - swipe[0], dy = e.clientY - swipe[1]; swipe = null;
-  if (scene === 'ukiyo' && Math.abs(dy) > 30) return dy < 0 ? jump() : duck();
-  if (scene === 'ukiyo' && Math.abs(dx) < 10) return jump();
+  if (playing() && Math.abs(dy) > 30) return dy < 0 ? jump() : duck();
+  if (playing() && Math.abs(dx) < 10) return jump();
 });
 view.addEventListener('pointerleave', () => ptr.in = false);
 addEventListener('keydown', e => {
   if (e.target.closest('input') || document.body.classList.contains('facts')) return;
   if (e.key === 'ArrowRight') step(1);
   else if (e.key === 'ArrowLeft') step(-1);
-  else if (scene === 'ukiyo' && (e.key === 'ArrowUp' || e.key === ' ' && !e.target.closest('button'))) { e.preventDefault(); jump(); }
-  else if (scene === 'ukiyo' && e.key === 'ArrowDown') { e.preventDefault(); duck(); }
+  else if (playing() && (e.key === 'ArrowUp' || e.key === ' ' && !e.target.closest('button'))) { e.preventDefault(); jump(); }
+  else if (playing() && e.key === 'ArrowDown') { e.preventDefault(); duck(); }
 });
 addEventListener('resize', () => { size(); scrollTo({ top: ORDER.indexOf(scene) * secH(), behavior: 'instant' }); });
 addEventListener('scroll', () => {
@@ -414,7 +432,7 @@ function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; t += dt;
   if (document.body.classList.contains('facts')) return;
   g.clearRect(0, 0, W, H); grid();
-  SCENES[scene].draw?.(dt);
+  if (!isReal()) SCENES[scene].draw?.(dt);
 }
 history.scrollRestoration = 'manual';
 size();
